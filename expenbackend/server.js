@@ -2,7 +2,7 @@ import express from "express";
 import mongoose from "mongoose";
 import dotenv from "dotenv";
 import cors from "cors";
-import expensesRouter from "./routes/expenses.js";
+import expensesRouter from "./expenses.js";
 
 dotenv.config();
 const app = express();
