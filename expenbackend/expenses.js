@@ -49,19 +49,16 @@ router.post("/", async (req, res) => {
 // DELETE /api/expenses/:id
 router.delete("/:id", async (req, res) => {
   try {
-    const { id } = req.params;
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(400).json({ message: "Invalid id" });
-    }
-    await Expense.findByIdAndDelete(id);
-    res.json({ message: "Deleted" });
+    const deleted = await Expense.findByIdAndDelete(req.params.id);
+    if (!deleted) return res.status(404).json({ error: "Not found" });
+    res.json({ message: "Deleted", id: req.params.id });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: "Server error" });
+    res.status(500).json({ error: err.message });
   }
 });
 
-// Optional Bonus: GET /api/expenses/summary -> total by category
+
+// ✅ GET /api/expenses/summary/by-category -> total by category
 router.get("/summary/by-category", async (req, res) => {
   try {
     const summary = await Expense.aggregate([
@@ -74,7 +71,15 @@ router.get("/summary/by-category", async (req, res) => {
       },
       { $sort: { total: -1 } }
     ]);
-    res.json(summary);
+
+    // 🔑 Format response for frontend
+    const formatted = summary.map(s => ({
+      category: s._id,
+      total: s.total,
+      count: s.count
+    }));
+
+    res.json(formatted);
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: "Server error" });

@@ -1,4 +1,3 @@
-import React from "react";
 
 function formatDate(d) {
   if (!d) return "";
@@ -34,7 +33,7 @@ export default function ExpenseList({ expenses, onDelete, loading }) {
                 <td className="px-4 py-2 text-pink-700">{e.category}</td>
                 <td className="px-4 py-2 text-gray-600">{formatDate(e.date)}</td>
                 <td className="px-4 py-2">
-                  <button onClick={() => onDelete(e._id)} className="px-3 py-1 bg-gradient-to-r from-red-500 to-pink-500 text-white rounded-lg shadow hover:scale-110 transition-transform duration-200 animate-pulse">
+                  <button onClick={() => onDelete(expenses._id)} className="px-3 py-1 bg-gradient-to-r from-red-500 to-pink-500 text-white rounded-lg shadow hover:scale-110 transition-transform duration-200 animate-pulse">
                     <span role="img" aria-label="delete">🗑️</span> Delete
                   </button>
                 </td>

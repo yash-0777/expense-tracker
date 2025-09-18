@@ -1,53 +1,43 @@
-import React, { useEffect, useState } from "react";
-import AddExpenseForm from "./component/AddExpenseForm";
-import ExpenseList from "./component/ExpenseList";
-import Summary from "./component/Summary";
-import { getExpenses, addExpense, deleteExpense } from "./api";
+import { useEffect, useState } from "react";
+import { fetchExpenses, addExpense, deleteExpense } from "./api";
+import AddExpense from "./components/AddExpenseForm";
+import ExpenseList from "./components/ExpenseList";
+import Summary from "./components/Summary";
 
 function App() {
   const [expenses, setExpenses] = useState([]);
-  const [summary, setSummary] = useState({});
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
 
+  // Load expenses on mount
   useEffect(() => {
     const fetchData = async () => {
       try {
-        console.log("Fetching expenses..."); // 👀 Debug log
-        const data = await getExpenses();
-        console.log("API response:", data);  // 👀 Debug log
-        setExpenses(data.expenses || []);
-        setSummary(data.summary || {});
+        console.log("Fetching expenses...");
+        const data = await fetchExpenses();
+        setExpenses(data);
       } catch (err) {
         console.error("Fetch error:", err);
-        setError("Could not load data from server.");
-      } finally {
-        setLoading(false);
       }
     };
     fetchData();
   }, []);
 
-  if (loading) return <p>Loading...</p>;
-  if (error) return <p style={{ color: "red" }}>{error}</p>;
+  // Add expense
+  const handleAdd = async (expense) => {
+    const newExpense = await addExpense(expense);
+    setExpenses((prev) => [...prev, newExpense]);
+  };
+
+  // Delete expense
+  const handleDelete = async (id) => {
+    await deleteExpense(id);
+    setExpenses((prev) => prev.filter((e) => expenses._id !== id));
+  };
 
   return (
-    <div>
-      <h1>Expense Tracker ✅</h1>
-      <AddExpenseForm
-        onAdd={async (exp) => {
-          const newExp = await addExpense(exp);
-          setExpenses((prev) => [...prev, newExp]);
-        }}
-      />
-      <ExpenseList
-        expenses={expenses}
-        onDelete={async (id) => {
-          await deleteExpense(id);
-          setExpenses((prev) => prev.filter((e) => e.id !== id));
-        }}
-      />
-      <Summary summary={summary} expenses={expenses} />
+    <div className="p-4">
+      <AddExpense onAdd={handleAdd} />
+      <ExpenseList expenses={expenses} onDelete={handleDelete} />
+      <Summary expenses={expenses} />
     </div>
   );
 }
